@@ -17,6 +17,26 @@ function validate(formData: ContactForm) {
   return errors;
 }
 
+async function verifyTurnstile(
+  token: string,
+  remoteip?: string | null
+): Promise<boolean> {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret) {
+    throw new Error("TURNSTILE_SECRET_KEY is not set");
+  }
+
+  const body = new URLSearchParams({ secret, response: token });
+  if (remoteip) body.append("remoteip", remoteip);
+
+  const response = await fetch(
+    "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+    { method: "POST", body }
+  );
+  const data = await response.json();
+  return data.success === true;
+}
+
 function escapeHtml(text: string): string {
   const map: { [key: string]: string } = {
     "&": "&amp;",
@@ -165,6 +185,24 @@ export async function POST(request: Request) {
     // Silently succeed for bots — never reveal that the honeypot fired
     if (formData.website) {
       return NextResponse.json({ message: "Email sent successfully!" });
+    }
+
+    if (!formData.turnstileToken) {
+      return NextResponse.json(
+        { message: "Verification required" },
+        { status: 400 }
+      );
+    }
+
+    const remoteip =
+      request.headers.get("CF-Connecting-IP") ??
+      request.headers.get("X-Forwarded-For");
+    const isHuman = await verifyTurnstile(formData.turnstileToken, remoteip);
+    if (!isHuman) {
+      return NextResponse.json(
+        { message: "Verification failed" },
+        { status: 400 }
+      );
     }
 
     const errors = validate(formData);

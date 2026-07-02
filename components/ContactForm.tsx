@@ -1,7 +1,8 @@
 // components/ContactForm.tsx
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { Turnstile, TurnstileInstance } from "@marsidev/react-turnstile";
 import { ContactForm as ContactFormData } from "@/interfaces/ContactForm";
 import Heading from "@/components/Heading";
 import FormInput from "@/components/FormInput";
@@ -19,6 +20,8 @@ const ContactForm: React.FC = () => {
   const [statusType, setStatusType] = useState<"success" | "error" | null>(
     null
   );
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const turnstileRef = useRef<TurnstileInstance>(null);
 
   const handleChange = (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -42,7 +45,7 @@ const ContactForm: React.FC = () => {
       const response = await fetch("/api/send-email", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, turnstileToken }),
       });
 
       const result = await response.json();
@@ -66,6 +69,8 @@ const ContactForm: React.FC = () => {
       setStatusMessage("Message failed to send.");
     } finally {
       setIsSubmitting(false);
+      turnstileRef.current?.reset();
+      setTurnstileToken(null);
     }
   };
 
@@ -145,12 +150,23 @@ const ContactForm: React.FC = () => {
           ></textarea>
         </div>
 
+        <div className="mb-4">
+          <Turnstile
+            ref={turnstileRef}
+            siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""}
+            onSuccess={setTurnstileToken}
+            onExpire={() => setTurnstileToken(null)}
+            onError={() => setTurnstileToken(null)}
+            options={{ theme: "auto" }}
+          />
+        </div>
+
         <div>
           <button
             type="submit"
             aria-label="Send Message"
             className="text-light-1 dark:text-light-1 bg-accent-dark dark:bg-accent-dark hover:bg-accent-light dark:hover:bg-accent-light font-general-medium flex justify-center items-center w-40 sm:w-40 mb-2 text-lg py-2.5 sm:py-3 rounded-lg duration-300 disabled:opacity-60 disabled:cursor-not-allowed"
-            disabled={isSubmitting}
+            disabled={isSubmitting || !turnstileToken}
           >
             <span className="text-sm sm:text-lg">
               {isSubmitting ? "Sending..." : "Send Message"}
