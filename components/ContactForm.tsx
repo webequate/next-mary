@@ -215,7 +215,11 @@ const ContactForm: React.FC = () => {
             scriptOptions={{
               onError: () => failBotCheck("script-load-failed"),
             }}
-            options={{ action: TURNSTILE_ACTION, theme: "auto" }}
+            options={{
+              action: TURNSTILE_ACTION,
+              theme: "auto",
+              appearance: "interaction-only",
+            }}
           />
           {botCheckError && (
             <div
