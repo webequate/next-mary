@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { usePathname } from "next/navigation";
 import Header from "@/components/Header";
 
-const socialLink = { name: "twitter", url: "https://twitter.com/test" };
+const socialLink = { name: "twitter", handle: "test", url: "https://twitter.com/test" };
 
 describe("Header", () => {
   it("renders all navigation links", () => {

@@ -17,7 +17,7 @@ This is one of a family of 9 similar Next.js projects managed by Webequate. The 
 | Tailwind CSS | 3.x | PostCSS pipeline |
 | ESLint | 9 | Flat config (`eslint.config.mjs`) |
 | Prettier | 3.x | `.prettierrc.json` |
-| Nodemailer | 8 | Contact form email (Gmail SMTP) |
+| Nodemailer | 11 | Contact form email (Gmail SMTP) |
 | Deployment | Vercel | Node 24, no custom build command |
 
 ---
@@ -513,3 +513,4 @@ The following changes were made to reach the current state from a Next.js 15 / N
 5. **Dead code removal** — removed unused props from `AboutDetails`, unused `catch` binding in `ContactForm`, unused `receivedAt` parameter from `buildHtmlEmail` in the send-email route.
 6. **tsconfig cleanup** — changed `target` to `es2022`, `jsx` to `react-jsx`; updated `exclude` list; removed deprecated `baseUrl`.
 7. **Node.js 24 LTS** — `.nvmrc`, `vercel.json`, `engines` all updated.
+8. **December 2026 refresh** — Next.js 16.5, React 19.3, `nodemailer` 8→11 (ships its own types; `@types/nodemailer` removed), `sharp` 0.35, Vitest 5, jsdom 31, jest-dom 8. `vite` is now an explicit devDependency (Vitest 5 needs it). `npm audit` clean.

@@ -4,8 +4,8 @@ import { usePathname } from "next/navigation";
 import Footer from "@/components/Footer";
 
 const socialLinks = [
-  { name: "twitter", url: "https://twitter.com/test" },
-  { name: "linkedin", url: "https://linkedin.com/in/test" },
+  { name: "twitter", handle: "test", url: "https://twitter.com/test" },
+  { name: "linkedin", handle: "test", url: "https://linkedin.com/in/test" },
 ];
 
 describe("Footer", () => {
